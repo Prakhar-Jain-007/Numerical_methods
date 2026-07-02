@@ -1,0 +1,92 @@
+%% FUNCTION CALLS
+
+plot_cond_no_vand(4, 17);
+plot_hilb(4,12)
+%% QUESTION 2
+
+function k = cond_no_tridiag(n)
+    %first defnining tridiagonal matrix
+    A = zeros(n, n);
+    for i = 1:n
+        for j = 1:n
+            if (i==j)
+                A(i, j) = 2;
+            elseif (abs(i-j)==1)
+                A(i, j) = -1;
+            else
+                A(i, j) = 0;
+            end
+        end
+    end
+    k = cond(A);
+    return;
+end
+    
+function [] = plot_cond_no_tridiag(n1, n2)
+    l = n2-n1+1;
+    k_vals = n1
+end
+
+function k = cond_no_vand(n)
+    %lets construct vandermonde matrix
+    A = ones(n, n+1);
+    for i = 1:n
+        for j = 1:n
+            A(i,j+1) = A(i, j)*i;
+        end
+    end
+    k = cond(A);
+    return;
+end
+
+function [] = plot_cond_no_vand(n1, n2)
+    l = n2 - n1 + 1;
+    k_vals = n1:n2;
+    cond_no = zeros(l,1);
+    for i = 1:l
+        cond_no(i) = cond_no_vand(i);
+    end
+    figure(1);
+    grid on;
+    title('Condition Number of Vandermonde Matrices');
+    loglog(k_vals, cond_no, 'r-o', 'LineWidth', 2, 'MarkerSize', 5);
+    xlabel('dimension of matrix');
+    ylabel('condition number of matrix');
+end
+%% QUESTION 1
+
+function [e,k] = Error_hilb(n)
+    A = hilb(n);
+    % updating code for vandermonde matrix, comment out after ues
+    %x = 1:n;
+    %A = vander(x);
+    x_tru = ones(n, 1);
+    b = A*x_tru;
+    
+    x_comp = A\b;
+    e = norm(x_tru-x_comp, inf);
+    k = cond(A);
+end
+
+function [] = plot_hilb(n1,n2)
+    l = n2 - n1 + 1; % number of elements in vectors N, E and K
+    N = n1:n2;
+    E = zeros(1,l); % creating the vector that will hold all errors
+    K = zeros(1,l); % creating the vector that will hold all condition numbers
+    % filling in the values of errors, and condition numbers -
+    for i = 1:l
+        [E(i), K(i)] = Error_hilb(N(i));
+    end
+    figure(1)
+    % plotting the graphs on a loglog scale -
+    subplot(1,2,1)
+    loglog(N, E, 'r-o', 'LineWidth', 2, 'MarkerSize', 3);
+    xlabel('dimensions of matrix'); ylabel('Error');
+    set(gca,'fontsize',14);
+    subplot(1,2,2);
+    loglog(N, K, 'b-o', 'LineWidth', 2, 'MarkerSize', 3);
+    % adding labels and legend for the graph -
+    xlabel('dimensions of matrix'); ylabel('Condition number')
+    set(gca,'fontsize',14)
+    sgtitle('Hilbert Matrix - errors/condition numbers vs dimensions');
+end
